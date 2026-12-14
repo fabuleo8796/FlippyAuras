@@ -27,6 +27,19 @@ internal static class SyncLink
     static void Link() => FIHSync.Share.Register("auras", Version, Data, Received, Gone);
 
     [MethodImpl(MethodImplOptions.NoInlining)]
+    static void Unlink() => FIHSync.Share.Unregister("auras");
+
+    /// The mod is being switched off: other players' auras go, and we stop sharing.
+    internal static void Stop()
+    {
+        foreach (var stack in remote.Values) stack.Destroy();
+        remote.Clear();
+        if (!linked) return;
+        linked = false;
+        try { Unlink(); } catch (Exception) { /* an older FIH Sync without Unregister */ }
+    }
+
+    [MethodImpl(MethodImplOptions.NoInlining)]
     static void ReportCost(int owner, double ms) => FIHSync.Share.ReportCost(owner, ms);
 
     // the look as JSON is tiny, so it's its own version string; off = nothing to show

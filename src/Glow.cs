@@ -19,6 +19,15 @@ internal static class Glow
     static int step; // 0 not started, 1 loading the bundle, 2 loading the shader, 3 done (or failed)
 
     internal static bool Ready => step == 3;
+    static AssetBundle Bundle;
+
+    /// The mod is being switched off: free the bundle, or the next load of it would fail ("already loaded").
+    internal static void Unload()
+    {
+        if (Bundle != null) Bundle.Unload(true);
+        Bundle = null;
+        Shader = null;
+    }
 
     internal static void Load()
     {
@@ -37,7 +46,7 @@ internal static class Glow
                 case 1:
                     if (!bundleLoad.isDone) return;
                     step = 3;
-                    var bundle = bundleLoad.assetBundle;
+                    var bundle = Bundle = bundleLoad.assetBundle;
                     bundleLoad = null;
                     if (bundle == null) throw new Exception("the shader bundle didn't load");
                     shaderLoad = bundle.LoadAllAssetsAsync(Il2CppType.Of<Shader>());

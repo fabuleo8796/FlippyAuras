@@ -159,6 +159,15 @@ public class AuraDriver : MonoBehaviour
         Previewing = true;
     }
 
+    /// The mod is being switched off: the camera comes back and your auras go.
+    [HideFromIl2Cpp]
+    internal void Shutdown()
+    {
+        StopPreview();
+        stack?.Destroy();
+        stack = null;
+    }
+
     [HideFromIl2Cpp]
     internal void StopPreview()
     {
